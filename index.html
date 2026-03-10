@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw: Masterclass สำหรับผู้เริ่มต้น</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts: Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- 
+    <!-- Chosen Palette: [Warm Neutral & Slate Blue] -->
+    <!-- Application Structure Plan: [The SPA is structured as an interactive Learning Management System (LMS). It uses a persistent sidebar for navigation across 8 chronological learning modules. The main content area dynamically updates using Vanilla JS. Interactive quizzes ("Check Understanding") and simulated terminal/code blocks are included to foster active learning. This structure was chosen because it perfectly matches the step-by-step instructional requirement, preventing information overload while keeping the user engaged in a single cohesive environment.] -->
+    <!-- Visualization & Content Choices: [Report Info: Use Cases & ROI -> Goal: Compare manual work vs automation -> Viz: Bar Chart (Chart.js) -> Interaction: Hover tooltips -> Justification: Clearly demonstrates the value proposition of OpenClaw visually. Confirming NO SVG/Mermaid. HTML/CSS used for workflow diagrams and interface mockups.] -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { 
+            .chart-container { height: 350px; } 
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .nav-item.active {
+            background-color: #e2e8f0;
+            color: #0f172a;
+            border-left: 4px solid #3b82f6;
+            font-weight: 600;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HTML/CSS Diagram styling */
+        .node {
+            background: white; border: 2px solid #cbd5e1; border-radius: 8px; padding: 1rem; text-align: center; font-weight: 500; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .arrow-down {
+            text-align: center; font-size: 1.5rem; color: #94a3b8; margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- Mobile Menu Button -->
+    <button id="mobileMenuBtn" class="md:hidden fixed top-4 right-4 z-50 bg-blue-600 text-white p-2 rounded-lg shadow-lg">
+        ☰ เมนู
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="w-64 bg-slate-50 border-r border-slate-200 flex flex-col h-full absolute md:relative z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+        <div class="p-6 border-b border-slate-200 flex items-center gap-3">
+            <span class="text-3xl text-blue-600">🤖</span>
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">OpenClaw</h1>
+                <p class="text-xs text-slate-500">Masterclass 101</p>
+            </div>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4" id="navMenu">
+            <ul class="space-y-1">
+                <li><button onclick="nav('sec0')" class="nav-item active w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">👋 บทนำ: ยินดีต้อนรับ</button></li>
+                <li><button onclick="nav('sec1')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">1. OpenClaw คืออะไร?</button></li>
+                <li><button onclick="nav('sec2')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">2. ทำอะไรได้บ้าง? (Use Cases)</button></li>
+                <li><button onclick="nav('sec3')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">3. ขั้นตอนการติดตั้ง</button></li>
+                <li><button onclick="nav('sec4')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">4. หน้าตาโปรแกรม (Interface)</button></li>
+                <li><button onclick="nav('sec5')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">5. เริ่มใช้งานพื้นฐาน</button></li>
+                <li><button onclick="nav('sec6')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">6. ตัวอย่าง Workflow จริง</button></li>
+                <li><button onclick="nav('sec7')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">7. เทคนิคขั้นสูง</button></li>
+                <li><button onclick="nav('sec8')" class="nav-item w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-100 transition">8. ปัญหาที่พบบ่อย (FAQ)</button></li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-slate-200 text-sm text-center text-slate-500">
+            ระบบเรียนรู้อัตโนมัติ v1.0
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 bg-white h-full overflow-y-auto relative">
+        <div class="max-w-4xl mx-auto p-6 md:p-10 pb-24">
+
+            <!-- Section 0: Intro -->
+            <section id="sec0" class="content-section fade-in block">
+                <header class="mb-8">
+                    <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-3">หลักสูตรเริ่มต้น</span>
+                    <h2 class="text-4xl font-bold text-slate-800 mb-4">ยินดีต้อนรับสู่คอร์สเรียน OpenClaw</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        สวัสดีครับ! ผมคือผู้เชี่ยวชาญด้าน AI Automation วันนี้ผมจะมารับหน้าที่เป็นผู้สอน (Instructor) พาคุณทำความรู้จักและใช้งาน OpenClaw ตั้งแต่ศูนย์ จนถึงระดับที่สามารถนำไปสร้าง Workflow อัตโนมัติช่วยลดงานของคุณได้จริง
+                    </p>
+                </header>
+                
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-6 mb-8">
+                    <h3 class="text-xl font-bold text-blue-800 mb-2">🎯 เป้าหมายของคอร์สนี้</h3>
+                    <ul class="list-none space-y-2 text-blue-900">
+                        <li>✅ เข้าใจหลักการทำงานของ OpenClaw</li>
+                        <li>✅ ติดตั้งและตั้งค่าได้อย่างถูกต้อง</li>
+                        <li>✅ สร้างระบบ Automation ง่ายๆ ได้ด้วยตัวเอง</li>
+                    </ul>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="nav('sec1')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition transform hover:scale-105">
+                        เริ่มบทเรียนที่ 1 🚀
+                    </button>
+                </div>
+            </section>
+
+            <!-- Section 1: What is OpenClaw -->
+            <section id="sec1" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">1. OpenClaw คืออะไร?</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        ในบทนี้ เราจะมาทำความเข้าใจแนวคิดพื้นฐานของ OpenClaw กันครับ อธิบายง่ายๆ ให้คุณเห็นภาพที่สุด
+                    </p>
+                </header>
+
+                <div class="prose max-w-none text-slate-700 space-y-6">
+                    <p>
+                        <strong>OpenClaw</strong> คือ <span class="bg-yellow-100 text-yellow-800 px-1 rounded">ระบบ AI Automation Framework</span> แบบ Open-source ที่ช่วยให้เราสามารถเชื่อมต่อ AI (เช่น ChatGPT, Claude) เข้ากับเครื่องมือหรือซอฟต์แวร์อื่นๆ (เช่น Google Sheets, อีเมล, เว็บไซต์) เพื่อทำงานแทนเราได้โดยอัตโนมัติ
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                        <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-6 hover:shadow-md transition">
+                            <div class="text-4xl mb-3">🦾</div>
+                            <h4 class="font-bold text-lg mb-2">เปรียบเหมือน "พนักงานดิจิทัล"</h4>
+                            <p class="text-sm">ที่คุณสามารถสั่งงาน (ผ่าน Workflow) ให้ไปดึงข้อมูล คิดวิเคราะห์ และส่งรายงานให้คุณได้ตลอด 24 ชั่วโมง</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-6 hover:shadow-md transition">
+                            <div class="text-4xl mb-3">🧩</div>
+                            <h4 class="font-bold text-lg mb-2">ทำงานเป็น "ตัวต่อ (Nodes)"</h4>
+                            <p class="text-sm">ไม่ต้องเขียนโค้ดยาวๆ แค่เอาบล็อกคำสั่งมาต่อกัน เช่น บล็อกอ่านเมล -> บล็อก AI สรุป -> บล็อกส่งเข้า Line</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100 p-6 rounded-lg border-l-4 border-slate-400">
+                        <h4 class="font-bold mb-2">📌 สรุปสั้นๆ:</h4>
+                        <p>OpenClaw = สมอง AI + แขนขาที่เชื่อมต่อกับแอพต่างๆ เพื่อทำงานซ้ำๆ แทนคุณ</p>
+                    </div>
+                </div>
+
+                <!-- Quiz -->
+                <div class="mt-12 bg-white border-2 border-dashed border-slate-300 rounded-xl p-6">
+                    <h4 class="font-bold text-lg text-slate-800 mb-4">🧠 คำถามเช็คความเข้าใจ</h4>
+                    <p class="mb-4">ข้อใดอธิบาย OpenClaw ได้ถูกต้องที่สุด?</p>
+                    <div class="space-y-3">
+                        <button onclick="checkQuiz(1, false)" class="w-full text-left p-4 border rounded-lg hover:bg-slate-50 transition quiz-btn-1">A. เป็นโปรแกรมแต่งรูปด้วย AI</button>
+                        <button onclick="checkQuiz(1, true)" class="w-full text-left p-4 border rounded-lg hover:bg-slate-50 transition quiz-btn-1">B. เป็นตัวกลางเชื่อม AI เข้ากับแอพต่างๆ เพื่อสร้างระบบอัตโนมัติ</button>
+                        <button onclick="checkQuiz(1, false)" class="w-full text-left p-4 border rounded-lg hover:bg-slate-50 transition quiz-btn-1">C. เป็นภาษาเขียนโปรแกรมแบบใหม่</button>
+                    </div>
+                    <div id="quiz-feedback-1" class="mt-4 hidden p-4 rounded-lg font-bold"></div>
+                </div>
+            </section>
+
+            <!-- Section 2: Use Cases -->
+            <section id="sec2" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">2. ใช้ทำอะไรได้บ้าง? (Use Cases)</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        มาดูกันครับว่าในชีวิตจริง องค์กรและบุคคลทั่วไปนำ OpenClaw ไปช่วยประหยัดเวลาในเรื่องไหนบ้าง
+                    </p>
+                </header>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-10">
+                    <div class="bg-white border shadow-sm rounded-lg p-5">
+                        <div class="text-3xl mb-2">📧</div>
+                        <h4 class="font-bold mb-2">คัดกรอง Customer Support</h4>
+                        <p class="text-sm text-slate-600">อ่านอีเมลลูกค้า ใช้ AI แยกหมวดหมู่ (สอบถาม, แจ้งปัญหา) แล้วส่งเข้าตารางงานของทีมที่เกี่ยวข้องทันที</p>
+                    </div>
+                    <div class="bg-white border shadow-sm rounded-lg p-5">
+                        <div class="text-3xl mb-2">📊</div>
+                        <h4 class="font-bold mb-2">ทำสรุปข่าว/คู่แข่งรายวัน</h4>
+                        <p class="text-sm text-slate-600">ตั้งเวลาดึงข้อมูลจากเว็บข่าวรายวัน ให้ AI สรุปประเด็นสำคัญ แล้วส่งรายงานเข้าห้อง Slack ทุก 8 โมงเช้า</p>
+                    </div>
+                    <div class="bg-white border shadow-sm rounded-lg p-5">
+                        <div class="text-3xl mb-2">🧾</div>
+                        <h4 class="font-bold mb-2">ดึงข้อมูลใบเสร็จอัตโนมัติ</h4>
+                        <p class="text-sm text-slate-600">รับไฟล์ PDF ใบเสร็จ ใช้ระบบ Vision AI ดึงชื่อร้าน ยอดเงิน แล้วบันทึกลงระบบบัญชีโดยไม่ต้องพิมพ์เอง</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-center text-slate-800 mb-6">กราฟเปรียบเทียบเวลาที่ใช้ทำงาน (ต่อสัปดาห์)</h3>
+                    <div class="chart-container">
+                        <canvas id="roiChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-500 mt-4">*ข้อมูลจำลองเพื่อแสดงให้เห็นถึงประสิทธิภาพของการใช้ Automation</p>
+                </div>
+
+                <!-- Quiz -->
+                <div class="mt-12 bg-white border-2 border-dashed border-slate-300 rounded-xl p-6">
+                    <h4 class="font-bold text-lg text-slate-800 mb-4">🧠 คำถามเช็คความเข้าใจ</h4>
+                    <p class="mb-4">งานประเภทใดที่ <span class="underline font-bold">ไม่เหมาะ</span> ที่จะใช้ OpenClaw เข้ามาจัดการ?</p>
+                    <div class="space-y-3">
+                        <button onclick="checkQuiz(2, false)" class="w-full text-left p-4 border rounded-lg hover:bg-slate-50 transition quiz-btn-2">A. งานรวบรวมข้อมูลสินค้าจากหลายเว็บไซต์</button>
+                        <button onclick="checkQuiz(2, true)" class="w-full text-left p-4 border rounded-lg hover:bg-slate-50 transition quiz-btn-2">B. งานประเมินสัมภาษณ์พนักงานเพื่อตัดสินใจจ้างงาน (ต้องใช้มนุษยสัมพันธ์)</button>
+                        <button onclick="checkQuiz(2, false)" class="w-full text-left p-4 border rounded-lg hover:bg-slate-50 transition quiz-btn-2">C. งานจัดหมวดหมู่ Feedback ลูกค้าหลายพันข้อความ</button>
+                    </div>
+                    <div id="quiz-feedback-2" class="mt-4 hidden p-4 rounded-lg font-bold"></div>
+                </div>
+            </section>
+
+            <!-- Section 3: Installation -->
+            <section id="sec3" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">3. ขั้นตอนการติดตั้ง</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        การติดตั้ง OpenClaw ทำได้ง่ายมากครับ โดยต้องมีพื้นฐานการใช้ Terminal เล็กน้อย เราจะมาติดตั้งผ่าน Python กัน
+                    </p>
+                </header>
+
+                <div class="space-y-8">
+                    <!-- Step 1 -->
+                    <div>
+                        <h4 class="font-bold text-lg mb-2"><span class="bg-blue-600 text-white w-6 h-6 inline-flex justify-center items-center rounded-full mr-2 text-sm">1</span> สิ่งที่ต้องมีก่อน (Prerequisites)</h4>
+                        <ul class="list-disc ml-10 text-slate-600">
+                            <li>Python เวอร์ชั่น 3.9 ขึ้นไป</li>
+                            <li>Node.js (สำหรับการแสดงผลหน้า UI)</li>
+                            <li>API Key ของ AI Provider (เช่น OpenAI, Anthropic)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div>
+                        <h4 class="font-bold text-lg mb-2"><span class="bg-blue-600 text-white w-6 h-6 inline-flex justify-center items-center rounded-full mr-2 text-sm">2</span> ติดตั้งผ่าน pip</h4>
+                        <p class="text-slate-600 mb-3">เปิด Terminal (หรือ Command Prompt) แล้วพิมพ์คำสั่งต่อไปนี้:</p>
+                        
+                        <div class="bg-gray-900 rounded-lg p-4 relative font-mono text-sm text-green-400">
+                            <button onclick="copyCode('pip install openclaw-core openclaw-ui')" class="absolute top-2 right-2 text-gray-400 hover:text-white transition">📋 Copy</button>
+                            <span class="text-blue-400">$</span> pip install openclaw-core openclaw-ui
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div>
+                        <h4 class="font-bold text-lg mb-2"><span class="bg-blue-600 text-white w-6 h-6 inline-flex justify-center items-center rounded-full mr-2 text-sm">3</span> เริ่มต้นการทำงาน (Start Server)</h4>
+                        <p class="text-slate-600 mb-3">รันคำสั่งนี้เพื่อเปิดหน้าต่าง Visual Editor:</p>
+                        <div class="bg-gray-900 rounded-lg p-4 relative font-mono text-sm text-green-400">
+                            <span class="text-blue-400">$</span> openclaw start
+                            <br>
+                            <span class="text-gray-500">Starting OpenClaw UI...</span><br>
+                            <span class="text-gray-500">Server running at http://localhost:8080</span>
+                        </div>
+                        <p class="mt-3 text-slate-600">จากนั้นเปิดเบราว์เซอร์ไปที่ <code class="bg-slate-200 px-1 rounded">http://localhost:8080</code> ได้เลยครับ!</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-blue-50 p-4 rounded-lg border border-blue-200 flex gap-4 items-start">
+                    <span class="text-2xl">💡</span>
+                    <div>
+                        <strong class="text-blue-800">Tip จากผู้สอน:</strong> 
+                        <p class="text-blue-900 text-sm mt-1">แนะนำให้สร้าง Virtual Environment (`python -m venv venv`) ก่อนทำการติดตั้ง เพื่อไม่ให้แพ็กเกจไปตีกับโปรเจกต์อื่นๆ ในเครื่องของคุณครับ</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Interface -->
+            <section id="sec4" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">4. อธิบาย Interface และส่วนประกอบสำคัญ</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        เมื่อเปิด OpenClaw ขึ้นมา หน้าจอจะแบ่งเป็นส่วนๆ เพื่อให้เราลากวางระบบอัตโนมัติได้ง่าย ลองเอาเมาส์ชี้ดูแต่ละส่วนนะครับ
+                    </p>
+                </header>
+
+                <!-- Interactive IDE Mockup -->
+                <div class="bg-slate-800 rounded-xl p-2 shadow-xl mb-6 font-sans overflow-hidden">
+                    <!-- Top bar -->
+                    <div class="bg-slate-900 text-slate-400 text-xs py-2 px-4 flex justify-between items-center rounded-t-lg">
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <div class="font-bold text-slate-300">OpenClaw Editor</div>
+                        <div class="bg-blue-600 text-white px-2 py-1 rounded cursor-pointer hover:bg-blue-500">▶ Run Workflow</div>
+                    </div>
+                    
+                    <!-- Main Body -->
+                    <div class="flex h-80 gap-2 mt-2">
+                        <!-- Left Panel -->
+                        <div onmouseover="updateInterfaceDesc('left')" class="w-1/4 bg-slate-700 rounded-lg border-2 border-transparent hover:border-blue-400 transition cursor-help p-3 flex flex-col gap-2 relative group">
+                            <div class="text-slate-300 text-sm font-bold mb-2 uppercase">Nodes Library</div>
+                            <div class="bg-slate-600 rounded p-2 text-xs text-white">🪝 Web Scraper</div>
+                            <div class="bg-slate-600 rounded p-2 text-xs text-white">🤖 LLM Agent</div>
+                            <div class="bg-slate-600 rounded p-2 text-xs text-white">📝 Google Sheets</div>
+                            <div class="absolute inset-0 bg-blue-900/80 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                                <span class="text-white font-bold text-center p-2">1. แถบเครื่องมือ (Nodes)</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Canvas -->
+                        <div onmouseover="updateInterfaceDesc('center')" class="w-2/4 bg-slate-900 rounded-lg border-2 border-transparent hover:border-green-400 transition cursor-help relative group overflow-hidden flex flex-col items-center justify-center">
+                            <div class="w-full h-full opacity-20" style="background-image: radial-gradient(#475569 1px, transparent 1px); background-size: 20px 20px;"></div>
+                            
+                            <!-- Mock Diagram -->
+                            <div class="absolute flex flex-col items-center gap-4">
+                                <div class="bg-purple-600 text-white text-xs py-2 px-4 rounded shadow">Trigger: Schedule</div>
+                                <div class="text-slate-500 text-xl">↓</div>
+                                <div class="bg-blue-600 text-white text-xs py-2 px-4 rounded shadow">Action: Fetch API</div>
+                            </div>
+
+                            <div class="absolute inset-0 bg-green-900/80 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                                <span class="text-white font-bold text-center p-2">2. พื้นที่ทำงาน (Canvas)</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel -->
+                        <div onmouseover="updateInterfaceDesc('right')" class="w-1/4 bg-slate-700 rounded-lg border-2 border-transparent hover:border-yellow-400 transition cursor-help p-3 relative group">
+                            <div class="text-slate-300 text-sm font-bold mb-2 uppercase">Properties</div>
+                            <div class="space-y-2 mt-4">
+                                <div class="h-2 bg-slate-600 rounded w-full"></div>
+                                <div class="h-2 bg-slate-600 rounded w-5/6"></div>
+                                <div class="h-8 bg-slate-800 rounded w-full mt-4 border border-slate-600"></div>
+                            </div>
+                            <div class="absolute inset-0 bg-yellow-900/80 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                                <span class="text-white font-bold text-center p-2">3. แผงตั้งค่า (Properties)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Area -->
+                <div class="bg-white border p-5 rounded-xl min-h-[120px]" id="interface-desc">
+                    <div class="text-center text-slate-500 mt-6 italic">👈 ลองเอาเมาส์ชี้ที่ส่วนต่างๆ ของภาพด้านบนเพื่อดูคำอธิบายครับ</div>
+                </div>
+
+            </section>
+
+            <!-- Section 5: Basic Usage -->
+            <section id="sec5" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">5. วิธีเริ่มใช้งานพื้นฐาน</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        เรามาลองสร้างโปรเจกต์แรกกันครับ! สมมติว่าเราต้องการสร้างบอทที่ <strong class="text-blue-600">รับข้อความภาษาไทย แล้วแปลเป็นภาษาอังกฤษ พร้อมสรุปใจความ</strong>
+                    </p>
+                </header>
+
+                <!-- Interactive Steps using Tabs -->
+                <div class="border rounded-xl overflow-hidden shadow-sm">
+                    <div class="flex border-b bg-slate-50">
+                        <button onclick="switchTab(1)" id="tab-btn-1" class="flex-1 py-3 px-4 text-center font-bold text-blue-600 border-b-2 border-blue-600 bg-white transition">ขั้นที่ 1: ลาก Trigger</button>
+                        <button onclick="switchTab(2)" id="tab-btn-2" class="flex-1 py-3 px-4 text-center font-semibold text-slate-500 hover:bg-slate-100 transition">ขั้นที่ 2: ใส่ AI Node</button>
+                        <button onclick="switchTab(3)" id="tab-btn-3" class="flex-1 py-3 px-4 text-center font-semibold text-slate-500 hover:bg-slate-100 transition">ขั้นที่ 3: ทดสอบ (Run)</button>
+                    </div>
+
+                    <div class="p-6 bg-white">
+                        <!-- Tab Content 1 -->
+                        <div id="tab-content-1" class="block animate-fadeIn">
+                            <h4 class="font-bold text-lg mb-2">ตั้งจุดเริ่มต้น (Trigger)</h4>
+                            <p class="text-slate-600 mb-4">ทุก Workflow ต้องมีจุดเริ่มต้น ในที่นี้เราจะใช้ `Manual Trigger` เพื่อให้เรากดปุ่มรันได้เอง</p>
+                            <div class="bg-slate-100 p-4 rounded-lg flex items-center gap-4">
+                                <span class="text-2xl">🖱️</span>
+                                <p class="text-sm">ไปที่แผงด้านซ้าย ค้นหา <strong>"Manual Input"</strong> ลากมาวางบน Canvas แล้วตั้งค่ารับค่าตัวแปรชื่อ <code>text_input</code></p>
+                            </div>
+                        </div>
+
+                        <!-- Tab Content 2 -->
+                        <div id="tab-content-2" class="hidden animate-fadeIn">
+                            <h4 class="font-bold text-lg mb-2">สั่งงานสมองกล (LLM Node)</h4>
+                            <p class="text-slate-600 mb-4">เชื่อมต่อเส้นจาก Trigger มาที่บล็อก AI เพื่อส่งข้อความไปประมวลผล</p>
+                            <div class="bg-slate-100 p-4 rounded-lg">
+                                <p class="text-sm font-bold mb-2">เขียน Prompt ในแผง Properties:</p>
+                                <div class="bg-gray-800 text-green-400 p-3 rounded font-mono text-xs">
+                                    "กรุณาแปลข้อความต่อไปนี้เป็นภาษาอังกฤษแบบทางการ และสรุปสั้นๆ ให้เหลือ 1 ประโยค: {{text_input}}"
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab Content 3 -->
+                        <div id="tab-content-3" class="hidden animate-fadeIn">
+                            <h4 class="font-bold text-lg mb-2">กด Run เพื่อดูผลลัพธ์</h4>
+                            <p class="text-slate-600 mb-4">ลองจำลองการทำงานกันครับ กดปุ่มด้านล่างเพื่อจำลองการส่งข้อมูล</p>
+                            
+                            <div class="flex gap-4 items-start">
+                                <button onclick="simulateRun()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow font-bold flex-shrink-0">▶ Run Test</button>
+                                <div id="simulation-output" class="flex-1 bg-black text-gray-300 font-mono text-sm p-3 rounded h-24 overflow-y-auto hidden">
+                                    <!-- Output injected via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <h4 class="font-bold mb-2">📌 สรุปหลักการ 3 ขั้นตอน (T-A-O)</h4>
+                    <ul class="list-disc ml-6 text-slate-700">
+                        <li><strong>T</strong>rigger (เมื่อไหร่ที่ให้เริ่มทำงาน)</li>
+                        <li><strong>A</strong>ction (ให้ทำอะไร เช่น เรียก AI, แก้ไขไฟล์)</li>
+                        <li><strong>O</strong>utput (ส่งผลลัพธ์ไปที่ไหน)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Section 6: Workflow -->
+            <section id="sec6" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">6. ตัวอย่าง Workflow จริงระดับองค์กร</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        เพื่อเห็นภาพชัดขึ้น ลองดูตัวอย่างนี้ครับ: <strong>"ระบบสรุป Feedback สินค้าจาก Social Media อัตโนมัติ"</strong>
+                    </p>
+                </header>
+
+                <div class="bg-slate-50 p-8 rounded-xl border mb-8 flex flex-col items-center">
+                    
+                    <div class="node w-64 border-blue-400">
+                        <span class="text-xl block mb-1">⏱️</span>
+                        <strong>Schedule Trigger</strong>
+                        <div class="text-xs text-slate-500 mt-1">ตั้งเวลาทำงานทุกเที่ยงคืน</div>
+                    </div>
+                    
+                    <div class="arrow-down">↓</div>
+                    
+                    <div class="node w-64 border-indigo-400">
+                        <span class="text-xl block mb-1">🌐</span>
+                        <strong>API / Scraper Node</strong>
+                        <div class="text-xs text-slate-500 mt-1">ดึง Comment จาก Facebook/X</div>
+                    </div>
+                    
+                    <div class="arrow-down">↓</div>
+                    
+                    <div class="node w-64 border-purple-400 bg-purple-50">
+                        <span class="text-xl block mb-1">🧠</span>
+                        <strong>AI Analysis (LLM)</strong>
+                        <div class="text-xs text-slate-500 mt-1">วิเคราะห์อารมณ์ (บวก/ลบ) และสรุปปัญหาหลัก</div>
+                    </div>
+                    
+                    <div class="flex justify-center w-full max-w-md">
+                        <div class="w-1/2 flex flex-col items-center pr-2">
+                            <div class="text-slate-500 text-xl my-2">↙️</div>
+                            <div class="node w-full border-green-400 text-sm">
+                                <strong>Google Sheets</strong>
+                                <div class="text-xs text-slate-500">บันทึกสถิติข้อมูลดิบ</div>
+                            </div>
+                        </div>
+                        <div class="w-1/2 flex flex-col items-center pl-2">
+                            <div class="text-slate-500 text-xl my-2">↘️</div>
+                            <div class="node w-full border-red-400 text-sm">
+                                <strong>Slack / Line Bot</strong>
+                                <div class="text-xs text-slate-500">แจ้งเตือนผู้บริหารเฉพาะเคสรุนแรง</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-slate-700">
+                    เห็นไหมครับว่า ด้วย OpenClaw เราสามารถเปลี่ยนงานที่ต้องใช้คนนั่งอ่านคอมเมนต์วันละหลายร้อยข้อความ ให้กลายเป็นระบบอัตโนมัติที่ทำงานเสร็จภายในไม่กี่วินาทีได้
+                </p>
+
+            </section>
+
+            <!-- Section 7: Advanced -->
+            <section id="sec7" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">7. เทคนิคการใช้งานขั้นสูง</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        เมื่อคุณคล่องแล้ว OpenClaw ยังมีฟีเจอร์ระดับนักพัฒนา (Developer) ให้ปรับแต่งได้อิสระครับ
+                    </p>
+                </header>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Advanced 1 -->
+                    <div class="bg-white border rounded-xl p-6 shadow-sm">
+                        <div class="text-2xl mb-3">🛠️</div>
+                        <h4 class="font-bold text-lg mb-2 text-slate-800">Custom Code Node</h4>
+                        <p class="text-sm text-slate-600 mb-4">หากบล็อกที่มีให้ไม่พอ คุณสามารถเขียน Python หรือ JavaScript แทรกเข้าไปตรงกลาง Workflow ได้เลย</p>
+                        <div class="bg-gray-900 rounded p-3 font-mono text-xs text-gray-300">
+                            <span class="text-purple-400">def</span> <span class="text-blue-400">process</span>(data):<br>
+                            &nbsp;&nbsp;cleaned = data.strip().lower()<br>
+                            &nbsp;&nbsp;<span class="text-purple-400">return</span> { <span class="text-green-400">"result"</span>: cleaned }
+                        </div>
+                    </div>
+
+                    <!-- Advanced 2 -->
+                    <div class="bg-white border rounded-xl p-6 shadow-sm">
+                        <div class="text-2xl mb-3">🛡️</div>
+                        <h4 class="font-bold text-lg mb-2 text-slate-800">Error Handling (การจัดการข้อผิดพลาด)</h4>
+                        <p class="text-sm text-slate-600 mb-4">ระบบที่ดีต้องไม่พังง่ายๆ เราสามารถเพิ่ม Node ประเภท <code class="bg-slate-100 text-red-600 px-1 rounded">Catch Error</code> เพื่อดักจับกรณี API ล่ม หรือ AI ไม่ตอบสนอง และสั่งให้มันลองใหม่ (Retry) หรือส่งแจ้งเตือนหาโปรแกรมเมอร์</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Section 8: FAQ -->
+            <section id="sec8" class="content-section fade-in hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">8. ปัญหาที่พบบ่อยและวิธีแก้ (FAQ)</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        รวมปัญหาที่มือใหม่มักเจอ พร้อมวิธีแก้ไขฉบับย่อครับ
+                    </p>
+                </header>
+
+                <div class="space-y-4">
+                    <!-- FAQ 1 -->
+                    <div class="border rounded-lg overflow-hidden">
+                        <button onclick="toggleFaq('faq1')" class="w-full text-left p-4 bg-slate-50 font-bold text-slate-800 flex justify-between items-center hover:bg-slate-100">
+                            <span>Q: รันแล้วขึ้น Error "API Key is missing"</span>
+                            <span id="faq-icon-1" class="transform transition text-xl">＋</span>
+                        </button>
+                        <div id="faq1" class="p-4 bg-white hidden text-slate-700 border-t">
+                            <strong>วิธีแก้:</strong> คุณลืมใส่กุญแจสำหรับใช้งาน AI ครับ ให้ไปที่เมนู Settings > Credentials แล้วทำการเพิ่ม API Key ของ OpenAI หรือ provider ที่คุณเลือกใช้
+                        </div>
+                    </div>
+
+                    <!-- FAQ 2 -->
+                    <div class="border rounded-lg overflow-hidden">
+                        <button onclick="toggleFaq('faq2')" class="w-full text-left p-4 bg-slate-50 font-bold text-slate-800 flex justify-between items-center hover:bg-slate-100">
+                            <span>Q: โหนด (Node) ส่งข้อมูลหากันไม่สำเร็จ (Data Not Passing)</span>
+                            <span id="faq-icon-2" class="transform transition text-xl">＋</span>
+                        </button>
+                        <div id="faq2" class="p-4 bg-white hidden text-slate-700 border-t">
+                            <strong>วิธีแก้:</strong> ตรวจสอบว่าชื่อตัวแปร (Variable Name) ที่ออกมาจากบล็อกแรก ตรงกับที่บล็อกที่สองเรียกใช้หรือไม่ (เช่น บล็อกแรกส่ง <code>output_text</code> แต่บล็อกที่สองไปเรียกหา <code>text</code>)
+                        </div>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="border rounded-lg overflow-hidden">
+                        <button onclick="toggleFaq('faq3')" class="w-full text-left p-4 bg-slate-50 font-bold text-slate-800 flex justify-between items-center hover:bg-slate-100">
+                            <span>Q: สามารถใช้งานแบบฟรีได้ไหม?</span>
+                            <span id="faq-icon-3" class="transform transition text-xl">＋</span>
+                        </button>
+                        <div id="faq3" class="p-4 bg-white hidden text-slate-700 border-t">
+                            <strong>วิธีแก้:</strong> ตัวโปรแกรม OpenClaw โหลดฟรี 100% แต่คุณอาจต้องจ่ายค่าบริการ API ตามการใช้งานจริงให้กับผู้ให้บริการ AI (เช่น OpenAIคิดเงินตามจำนวนคำ) แนะนำให้ตั้ง Limit ค่าใช้จ่ายไว้ในระบบของ AI provider เสมอครับ
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center p-8 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl text-white shadow-lg">
+                    <h3 class="text-3xl font-bold mb-4">🎉 จบคอร์สพื้นฐานแล้ว!</h3>
+                    <p class="mb-6">ยินดีด้วยครับ คุณเข้าใจภาพรวมของ OpenClaw แล้ว ถึงเวลาลงมือทำจริง!</p>
+                    <button class="bg-white text-blue-700 font-bold py-3 px-8 rounded-full shadow hover:bg-slate-100 transition transform hover:-translate-y-1">
+                        ดาวน์โหลด OpenClaw ทันที
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data & State
+        let currentSectionId = 'sec0';
+        let roiChartInstance = null;
+
+        // Navigation Function
+        function nav(sectionId) {
+            // Hide current
+            document.getElementById(currentSectionId).classList.remove('block');
+            document.getElementById(currentSectionId).classList.add('hidden');
+            
+            // Remove active state from nav
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-slate-200', 'font-semibold', 'border-l-4', 'border-blue-600');
+                el.classList.add('text-slate-600');
+            });
+
+            // Show new
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById(sectionId).classList.add('block');
+            currentSectionId = sectionId;
+
+            // Set active nav
+            const activeNavBtn = document.querySelector(`button[onclick="nav('${sectionId}')"]`);
+            if (activeNavBtn) {
+                activeNavBtn.classList.remove('text-slate-600');
+                activeNavBtn.classList.add('active'); // CSS class defined in style
+            }
+
+            // Close mobile menu if open
+            const sidebar = document.getElementById('sidebar');
+            if(window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')){
+                sidebar.classList.add('-translate-x-full');
+            }
+
+            // Scroll to top
+            document.querySelector('main').scrollTo({top: 0, behavior: 'smooth'});
+
+            // Initialize charts if needed
+            if (sectionId === 'sec2' && !roiChartInstance) {
+                initRoiChart();
+            }
+        }
+
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Chart.js Initialization
+        function initRoiChart() {
+            const ctx = document.getElementById('roiChart').getContext('2d');
+            roiChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['รวบรวมข้อมูล', 'ทำสรุปรายงาน', 'ตอบอีเมลพื้นฐาน'],
+                    datasets: [
+                        {
+                            label: 'ทำด้วยคน (ชั่วโมง)',
+                            data: [15, 10, 20],
+                            backgroundColor: '#94a3b8', // slate-400
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'ใช้ OpenClaw (ชั่วโมง)',
+                            data: [1, 0.5, 2],
+                            backgroundColor: '#3b82f6', // blue-500
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + ' ชม.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'ชั่วโมง / สัปดาห์' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Quiz Logic
+        function checkQuiz(quizNum, isCorrect) {
+            const buttons = document.querySelectorAll(`.quiz-btn-${quizNum}`);
+            const feedback = document.getElementById(`quiz-feedback-${quizNum}`);
+            
+            // Disable buttons temporarily
+            buttons.forEach(btn => btn.disabled = true);
+
+            feedback.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            if (isCorrect) {
+                feedback.innerHTML = "✅ ถูกต้องครับ! เก่งมาก";
+                feedback.classList.add('block', 'bg-green-100', 'text-green-800');
+                
+                // Highlight correct button visually
+                event.target.classList.replace('border-slate-200', 'border-green-500');
+                event.target.classList.add('bg-green-50');
+            } else {
+                feedback.innerHTML = "❌ ยังไม่ถูกนะครับ ลองอ่านทบทวนเนื้อหาด้านบนดูอีกครั้ง";
+                feedback.classList.add('block', 'bg-red-100', 'text-red-800');
+                event.target.classList.replace('border-slate-200', 'border-red-500');
+            }
+
+            // Re-enable after 2 seconds to allow changing answer
+            setTimeout(() => {
+                buttons.forEach(btn => btn.disabled = false);
+            }, 2000);
+        }
+
+        // Copy Code utility
+        function copyCode(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.innerText;
+                btn.innerText = "✅ Copied!";
+                btn.classList.add("text-green-400");
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.remove("text-green-400");
+                }, 2000);
+            });
+        }
+
+        // Interface Interactive Explanations
+        const interfaceData = {
+            'left': '<div class="flex items-center gap-3"><span class="text-3xl">🧰</span><div><h4 class="font-bold text-lg text-blue-700">Nodes Library (คลังเครื่องมือ)</h4><p class="text-slate-600 mt-1">จุดรวมเครื่องมือทั้งหมด เช่น ตัวดึงข้อมูล, AI, เชื่อมต่อแอพต่างๆ เพียงแค่ลากมาวางตรงกลางเพื่อเริ่มใช้งาน</p></div></div>',
+            'center': '<div class="flex items-center gap-3"><span class="text-3xl">🗺️</span><div><h4 class="font-bold text-lg text-green-700">Canvas (พื้นที่วาด Workflow)</h4><p class="text-slate-600 mt-1">กระดานสำหรับลากเส้นเชื่อมโยงลำดับการทำงานจากบนลงล่าง หรือซ้ายไปขวา ทำให้เห็นภาพรวมกระบวนการทั้งหมดชัดเจน</p></div></div>',
+            'right': '<div class="flex items-center gap-3"><span class="text-3xl">⚙️</span><div><h4 class="font-bold text-lg text-yellow-700">Properties (แผงตั้งค่า)</h4><p class="text-slate-600 mt-1">เมื่อคลิกที่ Node ใดๆ ใน Canvas ตรงนี้จะแสดงให้กรอกข้อมูลเฉพาะ เช่น ใส่ Prompt สำหรับ AI, หรือใส่ รหัสผ่านเข้าอีเมล</p></div></div>'
+        };
+
+        function updateInterfaceDesc(section) {
+            const descArea = document.getElementById('interface-desc');
+            descArea.innerHTML = interfaceData[section];
+            descArea.classList.add('fade-in');
+            setTimeout(() => descArea.classList.remove('fade-in'), 400);
+        }
+
+        // Tabs Logic for Section 5
+        function switchTab(tabId) {
+            for(let i=1; i<=3; i++) {
+                // Hide content
+                document.getElementById(`tab-content-${i}`).classList.remove('block');
+                document.getElementById(`tab-content-${i}`).classList.add('hidden');
+                
+                // Reset styling
+                let btn = document.getElementById(`tab-btn-${i}`);
+                btn.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-white');
+                btn.classList.add('text-slate-500', 'hover:bg-slate-100');
+            }
+            
+            // Show target
+            document.getElementById(`tab-content-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-content-${tabId}`).classList.add('block');
+            
+            // Style active tab
+            let activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+            activeBtn.classList.add('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-white');
+        }
+
+        // Simulate Run Action
+        function simulateRun() {
+            const outputBox = document.getElementById('simulation-output');
+            outputBox.classList.remove('hidden');
+            outputBox.innerHTML = '<span class="text-blue-400">[System]</span> Initializing OpenClaw Engine...<br>';
+            
+            setTimeout(() => {
+                outputBox.innerHTML += '<span class="text-yellow-400">[Trigger]</span> Receive input: "สวัสดีครับ วันนี้อากาศดีมากเลย เหมาะกับการออกไปวิ่ง"<br>';
+            }, 800);
+
+            setTimeout(() => {
+                outputBox.innerHTML += '<span class="text-purple-400">[AI Node]</span> Processing translation and summary...<br>';
+            }, 1800);
+
+            setTimeout(() => {
+                outputBox.innerHTML += '<span class="text-green-400">[Result]</span> "The weather is great today, perfect for going out for a run."<br>';
+                outputBox.innerHTML += '<span class="text-blue-400">[System]</span> Workflow executed successfully (2.4s).';
+                // scroll to bottom
+                outputBox.scrollTop = outputBox.scrollHeight;
+            }, 3000);
+        }
+
+        // FAQ Toggle Logic
+        function toggleFaq(id) {
+            const content = document.getElementById(id);
+            const iconId = 'faq-icon-' + id.replace('faq', '');
+            const icon = document.getElementById(iconId);
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(45deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+    </script>
+</body>
+</html>
